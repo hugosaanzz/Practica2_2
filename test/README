@@ -1,0 +1,93 @@
+
+# Práctica 2B: Interrupción por Timer en ESP32
+
+## 📌 Descripción del proyecto
+Este proyecto demuestra el funcionamiento de las **interrupciones por temporizador (timer)** en un microcontrolador **ESP32** utilizando el framework de Arduino.
+
+El programa configura un timer hardware que genera una interrupción **cada 1 segundo**. En cada interrupción, se incrementa un contador y se muestra por el monitor serie el número total de interrupciones ocurridas desde que el programa inició.
+
+## 🧠 Conceptos clave aplicados
+- **Timer hardware**: Periférico interno que cuenta ciclos de reloj y genera interrupciones periódicas.
+- **ISR (Interrupt Service Routine)**: Función que se ejecuta en cada interrupción del timer.
+- **IRAM_ATTR**: Coloca la ISR en memoria RAM para una ejecución más rápida y segura.
+- **Preescalador**: Divide la frecuencia base del reloj para ajustar la velocidad del timer.
+- **Secciones críticas**: Uso de `portMUX_TYPE` para proteger variables compartidas entre la ISR y el loop principal.
+- **Variables volátiles**: Garantizan que el compilador no optimice el acceso a variables modificadas en la ISR.
+
+## ⚙️ Configuración del timer
+| Parámetro | Valor | Significado |
+|-----------|-------|-------------|
+| Frecuencia base | 80 MHz | Reloj del timer |
+| Preescalador | 80 | Divide 80 MHz / 80 = 1 MHz |
+| Frecuencia del contador | 1 MHz = 1.000.000 ticks/segundo | |
+| Valor de alarma | 1.000.000 ticks | La interrupción se dispara al llegar a este valor |
+| **Tiempo entre interrupciones** | **1 segundo** | 1.000.000 ticks / 1.000.000 ticks/segundo |
+
+## 🖥️ Qué verás en el Monitor Serie
+Cuando ejecutes el programa y abras el **Monitor Serie** a **115200 baudios**, verás una salida como esta:
+
+An interrupt has occurred. Total number: 1
+An interrupt has occurred. Total number: 2
+An interrupt has occurred. Total number: 3
+An interrupt has occurred. Total number: 4
+An interrupt has occurred. Total number: 5
+
+
+### 🔍 Detalles de la salida:
+- **Cada línea aparece aproximadamente cada 1 segundo**.
+- El número total **(1, 2, 3, ...)** aumenta de uno en uno con cada interrupción.
+- El mensaje seguirá apareciendo **indefinidamente** mientras el ESP32 esté encendido.
+- No es necesario pulsar ningún botón ni conectar componentes externos.
+
+## 💡 Qué verás en el ESP32 físicamente
+- **El LED integrado** (normalmente en GPIO2) **no parpadea** en esta práctica básica, a menos que añadas código para controlarlo.
+- **Ninguna conexión externa es necesaria** para que el programa funcione, ya que el timer es interno del microcontrolador.
+
+### Opcional:
+Si quieres una **señal visual física**, puedes añadir un LED externo al GPIO2 y modificarlo para que se encienda/apague en cada interrupción. En ese caso, verías:
+- El LED **parpadeando cada 1 segundo** al ritmo de las interrupciones.
+
+## 🧪 Cómo probarlo
+1. **Sube el código** al ESP32 desde el Arduino IDE o PlatformIO.
+2. **Abre el Monitor Serie** a **115200 baudios**.
+3. **Observa** cómo aparecen los mensajes cada segundo.
+4. **Deja correr** el programa unos minutos para comprobar que los números aumentan progresivamente sin errores ni reinicios.
+
+## 📊 Ejemplo de salida real (captura)
+
+An interrupt has occurred. Total number: 1
+An interrupt has occurred. Total number: 2
+An interrupt has occurred. Total number: 3
+An interrupt has occurred. Total number: 4
+An interrupt has occurred. Total number: 5
+An interrupt has occurred. Total number: 6
+An interrupt has occurred. Total number: 7
+An interrupt has occurred. Total number: 8
+...
+
+
+## ⚠️ Notas importantes sobre el comportamiento
+- La primera interrupción ocurre aproximadamente **1 segundo después de subir el código**.
+- La interrupción es **perfectamente periódica** (cada 1.000 segundos exactos, dentro de la precisión del cristal del ESP32).
+- Si observas que el contador **se salta números** o **se acelera**, podría indicar problemas de concurrencia (en este código están protegidos con secciones críticas).
+- El programa **no se detiene nunca** a menos que desconectes la alimentación o pulses el reset.
+
+## 🔬 Experimentos visuales que puedes probar
+Para hacer más evidente el funcionamiento, puedes:
+
+1. **Añadir un LED externo** al GPIO2 y modificarlo para que parpadee en cada interrupción.
+   - Verás el LED **encenderse y apagarse cada segundo**.
+2. **Cambiar la frecuencia** a 2 Hz (0.5 segundos):
+   - Verás los mensajes **cada 0.5 segundos** y el LED parpadeará más rápido.
+3. **Conectar un zumbador**:
+   - Escucharás un "tic" cada segundo al ritmo de las interrupciones.
+
+## 📚 Referencias
+- [Documentación de temporizadores en ESP32](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/timer.html)
+- Tutorial de interrupciones por timer en ESP32
+
+---
+
+**Autor:** Hugo Sanz Lozano
+**Asignatura:** Procesadores Digitales
+**Fecha:** 16/03/2026
